@@ -15,7 +15,7 @@
       "require": "./dist/index.cjs"
     }
   },
-  "files": ["dist"],
+  "files": ["dist", "LICENSE", "README.md"],
   "engines": { "node": ">=20" },
   "scripts": {
     "build": "tsup src/index.ts --format esm,cjs --dts --clean"
