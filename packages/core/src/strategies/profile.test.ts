@@ -55,7 +55,7 @@ it("uses the scoped context door and canonical context fixture without widening"
   const retrieveContext=vi.fn();
   const result=await recallByQuery({memory,retrieveContext} as never,resolveOptions({spaceUid:row.request.scope.space_uid}),"staging");
   expect(memory).toHaveBeenCalledWith(row.request.scope);
-  expect(context).toHaveBeenCalledWith(expect.objectContaining({query:"staging",include_org_space:false}));
+  expect(context).toHaveBeenCalledWith(expect.objectContaining({query:"staging",include_org_space:false,graph_expansion_limit:0}));
   expect(context.mock.calls[0]?.[0]).not.toHaveProperty("include_graph");
   expect(retrieveContext).not.toHaveBeenCalled();
   expect(result?.text).toBe(row.response.context_text);
