@@ -193,7 +193,7 @@ describe("recallByQuery", () => {
       chunk_limit: 0,
       article_limit: 0,
       include_graph: true,
-      graph_expansion_limit: 3,
+      graph_expansion_limit: 0,
       graph_max_depth: 2,
     });
     const broken = { retrieveContext: vi.fn(async () => { throw new Error("down"); }) } as never;

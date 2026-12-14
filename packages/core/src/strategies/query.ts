@@ -81,8 +81,8 @@ export interface QueryRecall extends RenderedContext {
 
 /**
  * The topic recall shape shared with the MCP server's `mindgraph_memory`
- * topic mode: a bounded node set, graph edges, a little cheapest-first graph
- * expansion, no raw chunks. `project_uid` narrows to a corpus boundary.
+ * topic mode: direct matches and their edges, no raw chunks.
+ * `project_uid` narrows to a corpus boundary.
  */
 export function buildQueryRequest(query: string, resolved: ResolvedOptions, nodeLimit = 12) {
   return {
@@ -92,7 +92,7 @@ export function buildQueryRequest(query: string, resolved: ResolvedOptions, node
     chunk_limit: 0,
     article_limit: 0,
     include_graph: true,
-    graph_expansion_limit: 3,
+    graph_expansion_limit: 0,
     graph_max_depth: 2,
   };
 }
