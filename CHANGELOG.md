@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+All three packages: a recalled fact that was replaced says so again. The server sends the mark as an object and the renderer only knew `true`, so the flag and the warning `superseded_items_present` were lost. The flag now names the newer fact and its date, also when that fact is not among the results.
+
 ## 0.2.0
 
 Add capability-checked, Space-bound profile recall and scoped context recall. Incomplete profiles report their omitted/unavailable sections; profile replacement preserves unrelated prompt blocks. All three packages share 0.2.0 and pin mindgraph-agent-core exactly.
