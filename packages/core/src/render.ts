@@ -29,6 +29,22 @@ function firstLine(value: string, max = 240): string {
   return line.length > max ? `${line.slice(0, max - 1)}…` : line;
 }
 
+/**
+ * The flag of a replaced item. The server sends `superseded` as an object with
+ * the newest fact; older servers sent `true`. The newer label comes from another
+ * item, so it keeps to one line like every other text here.
+ */
+function supersededFlag(node: Rec): string | undefined {
+  if (node.superseded === true) return "superseded";
+  const mark = obj(node.superseded);
+  if (!mark) return undefined;
+  if (text(mark.unresolved) || !text(mark.head_uid)) return "superseded, current value unclear";
+  const label = text(mark.head_label);
+  if (!label) return "superseded";
+  const stated = text(mark.head_stated_at);
+  return `superseded by "${firstLine(label)}"${stated ? `, stated ${stated.slice(0, 10)}` : ""}`;
+}
+
 export interface RenderedContext {
   text: string;
   items: number;
@@ -85,7 +101,8 @@ export function renderContext(raw: unknown, options: RenderOptions = {}): Render
     if (HIDDEN_NODE_TYPES.has(type)) continue;
     labels.set(uid, label);
     const flags: string[] = [];
-    if (node.superseded === true) flags.push("superseded");
+    const superseded = supersededFlag(node);
+    if (superseded) flags.push(superseded);
     if (node.currently_valid === false || node.valid_at_time === false) flags.push("out of validity window");
     const status = text(node.truth_status) ?? text(obj(node.props)?.truth_status);
     if (status && status !== "asserted") flags.push(status);
@@ -95,7 +112,7 @@ export function renderContext(raw: unknown, options: RenderOptions = {}): Render
         flags.length ? ` (${flags.join(", ")})` : ""
       }`,
     );
-    if (node.superseded === true) warnings.push("superseded_items_present");
+    if (superseded) warnings.push("superseded_items_present");
   }
 
   for (const rawEdge of Array.isArray(graph.edges) ? graph.edges : []) {

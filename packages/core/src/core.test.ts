@@ -53,6 +53,34 @@ describe("renderContext", () => {
     expect(out.omitted).toBe(0);
   });
 
+  // From a real server answer of 2026-12-29, shortened. The ferry company is invented.
+  it("flags a replaced item in the server's own form, also without the newer item", () => {
+    const newer = "43e9e772-9d4a-4f77-b8e2-01ee776303d9";
+    const old = {
+      uid: "ff472617-eaf6-47bd-a220-f809aebdec8c",
+      label: "Ferry Greylag maximum load 180 passengers",
+      node_type: "Claim",
+      currently_valid: true,
+      superseded: {
+        by: [newer],
+        head_label: "Greylag maximum load 150 passengers",
+        head_stated_at: "2026-12-08",
+        head_uid: newer,
+        heads: [newer],
+      },
+    };
+    const render = (node: object) => renderContext({ graph: { nodes: [node], edges: [] } });
+    expect(render(old).text).toContain(
+      '180 passengers (superseded by "Greylag maximum load 150 passengers", stated 2026-12-08)',
+    );
+    expect(render(old).warnings).toEqual(["superseded_items_present"]);
+    const unclear = { by: [newer], heads: [], head_uid: null, head_label: null, unresolved: "cycle" };
+    expect(render({ ...old, superseded: unclear }).text).toContain("(superseded, current value unclear)");
+    const current = render({ ...old, superseded: undefined });
+    expect(current.text).not.toContain("superseded");
+    expect(current.warnings).toEqual([]);
+  });
+
   it("drops whole items past the budget and says how many", () => {
     const out = renderContext(response, { maxChars: 60 });
     expect(out.omitted).toBeGreaterThan(0);
